@@ -152,8 +152,47 @@ public class GameSessionManager : MonoBehaviour
 
         StartSession();
 
+        // --- RANDOM BACKGROUND OVERRIDE ---
+        TryApplyRandomBackground();
+
         // BGM gameplay
         AudioManager.Instance?.PlayGameplay();
+    }
+
+    private void TryApplyRandomBackground()
+    {
+        GameObject bgObj = GameObject.Find("Background");
+        if (bgObj == null) bgObj = GameObject.Find("Canvas/Background");
+
+        if (bgObj != null)
+        {
+            Image bgImage = bgObj.GetComponent<Image>();
+            if (bgImage != null)
+            {
+                // Load all sprites under Resources/Background/
+                Sprite[] bgSprites = Resources.LoadAll<Sprite>("Background");
+                if (bgSprites != null && bgSprites.Length > 0)
+                {
+                    // Filter out map backgrounds so they don't show up in gameplay
+                    List<Sprite> gameplayBGs = new List<Sprite>();
+                    foreach (var s in bgSprites)
+                    {
+                        // Hanya masukkan file yang namanya mengandung "background_map" untuk random gameplay
+                        if (s.name.Contains("background_map"))
+                        {
+                            gameplayBGs.Add(s);
+                        }
+                    }
+
+                    if (gameplayBGs.Count > 0)
+                    {
+                        int randIndex = Random.Range(0, gameplayBGs.Count);
+                        bgImage.sprite = gameplayBGs[randIndex];
+                        Debug.Log($"[GameSession] Dynamic Random Background: {gameplayBGs[randIndex].name}");
+                    }
+                }
+            }
+        }
     }
 
     void Update()
@@ -479,6 +518,7 @@ public class GameSessionManager : MonoBehaviour
 
         if (feedbackText != null)
         {
+            feedbackText.fontSize = 100f; // Ukuran besar untuk "Benar!" / "Salah"
             feedbackText.text  = isCorrect ? "Benar!" : "Salah";
             feedbackText.color = isCorrect ? Color.green : Color.red;
         }
@@ -617,7 +657,25 @@ public class GameSessionManager : MonoBehaviour
 
         if (feedbackText != null)
         {
-            feedbackText.text = $"Benar: {sessionMetrics.jumlah_benar}/{sessionMetrics.total_soal}";
+            feedbackText.fontSize = 45f; // Ukuran lebih kecil agar dashboard ringkasan muat rapi
+            string detailError = selectedMode == "Visual" 
+                ? $"Kesalahan Visual: <b>{sessionMetrics.kesalahan_visual}</b>" 
+                : $"Kesalahan Fonologis: <b>{sessionMetrics.kesalahan_fonologis}</b>";
+
+            string aiFeedback = "";
+            if (diffAfter > diffBefore)
+                aiFeedback = $"<color=#00FF00><b>MENINGKAT</b> (Lvl {diffBefore}→{diffAfter})</color>";
+            else if (diffAfter < diffBefore)
+                aiFeedback = $"<color=#FF3333><b>MENURUN</b> (Lvl {diffBefore}→{diffAfter})</color>";
+            else
+                aiFeedback = $"<color=#FFCC00><b>TETAP</b> (Lvl {diffBefore})</color>";
+
+            feedbackText.text = $"<b>SESI SELESAI!</b>\n\n" +
+                                $"Akurasi: <b>{acc * 100:F0}%</b> ({sessionMetrics.jumlah_benar}/{sessionMetrics.total_soal})\n" +
+                                $"{detailError}  |  Hint: <b>{sessionMetrics.penggunaan_hint}</b>\n" +
+                                $"Rata Waktu Jawab: <b>{sessionMetrics.rata_waktu_respons:F1}s</b>\n\n" +
+                                $"<b>Adaptasi AI:</b> {aiFeedback}";
+
             feedbackText.color = Color.white; // Reset warna teks biar gak nyangkut merah/hijau dari soal terakhir
         }
         // backToMapButton sudah visible sejak Start() — tidak perlu show lagi di sini

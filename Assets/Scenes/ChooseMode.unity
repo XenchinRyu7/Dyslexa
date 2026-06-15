@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7259290753666587090, guid: 526f9e256c3053844b71afe6181efe32, type: 3}
+  m_Sprite: {fileID: 3015631043582188907, guid: 419999d1862ff624ebc98e139953ed9a, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1591,6 +1591,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3fb2319956b03844a0d41cc5726a667, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
+  pointerOffset: {x: 0, y: 0}
 --- !u!4 &1827383883
 Transform:
   m_ObjectHideFlags: 0

@@ -58,6 +58,22 @@ public class LevelMapGenerator : MonoBehaviour
         ScrollRect sr = content.GetComponentInParent<ScrollRect>();
         sr.horizontalNormalizedPosition = 0f;
         sr.velocity = Vector2.zero;
+
+        // --- SET MAP BACKGROUND BASED ON MODE ---
+        Image bgImage = sr.GetComponent<Image>();
+        if (bgImage != null)
+        {
+            string mode = PlayerPrefs.GetString("SelectedGameMode", "Visual");
+            string bgPath = mode == "Fonologis" ? "Background/background_fonologis" : "Background/background_visual";
+
+            Sprite mapSprite = Resources.Load<Sprite>(bgPath);
+            if (mapSprite != null)
+            {
+                bgImage.sprite = mapSprite;
+                Debug.Log($"[LevelMap] Map background set to {bgPath} for mode {mode}");
+            }
+        }
+
         Canvas.ForceUpdateCanvases();
 
         StartCoroutine(RunTutorialNextFrame());

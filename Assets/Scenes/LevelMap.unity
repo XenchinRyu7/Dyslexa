@@ -380,6 +380,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3fb2319956b03844a0d41cc5726a667, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
+  pointerOffset: {x: 0, y: 0}
 --- !u!4 &682719666
 Transform:
   m_ObjectHideFlags: 0
@@ -734,7 +735,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1301034371}
   m_HandleRect: {fileID: 1301034370}
   m_Direction: 2
-  m_Value: 0
+  m_Value: 1
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -1025,7 +1026,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7259290753666587090, guid: 526f9e256c3053844b71afe6181efe32, type: 3}
+  m_Sprite: {fileID: 1624302544982700682, guid: 6b56121a1532cbe469b80ae192f415ca, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1200,7 +1201,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1707649016}
   m_HandleRect: {fileID: 1707649015}
   m_Direction: 0
-  m_Value: 0
+  m_Value: 1
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
