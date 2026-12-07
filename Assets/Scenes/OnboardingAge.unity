@@ -309,7 +309,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7259290753666587090, guid: 526f9e256c3053844b71afe6181efe32, type: 3}
+  m_Sprite: {fileID: 3015631043582188907, guid: 419999d1862ff624ebc98e139953ed9a, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2444,6 +2444,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fc453899114266428d16df57cd897a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainNavigation
+  exitConfirmationWindow: {fileID: 0}
   nameInputField: {fileID: 0}
 --- !u!1 &1808219680
 GameObject:

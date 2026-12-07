@@ -6,7 +6,24 @@ using UnityEngine;
 
 public class PlayerProfileManager : MonoBehaviour
 {
-    public static PlayerProfileManager Instance { get; private set; }
+    private static PlayerProfileManager instance;
+    public static PlayerProfileManager Instance
+    {
+        get
+        {
+            if (instance == null)
+            {
+                instance = FindObjectOfType<PlayerProfileManager>();
+                if (instance == null)
+                {
+                    GameObject go = new GameObject("PlayerProfileManager");
+                    instance = go.AddComponent<PlayerProfileManager>();
+                    DontDestroyOnLoad(go);
+                }
+            }
+            return instance;
+        }
+    }
 
     private string saveFilePath;
     private List<PlayerProfile> allProfiles = new List<PlayerProfile>();
@@ -20,14 +37,14 @@ public class PlayerProfileManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null)
+        if (instance == null)
         {
-            Instance = this;
+            instance = this;
             DontDestroyOnLoad(gameObject);
             saveFilePath = Path.Combine(Application.persistentDataPath, "player_profiles.json");
             LoadProfiles();
         }
-        else
+        else if (instance != this)
         {
             Destroy(gameObject);
         }
@@ -109,6 +126,29 @@ public class PlayerProfileManager : MonoBehaviour
         else
         {
             Debug.Log("[ProfileManager] No save file found. Starting fresh.");
+        }
+
+        GenerateSampleProfilesIfNeeded();
+    }
+
+    private void GenerateSampleProfilesIfNeeded()
+    {
+        if (allProfiles.Count <= 2)
+        {
+            Debug.Log("[ProfileManager] Generating 10 sample profiles...");
+            string[] names = { "Ahmad", "Fitri", "Candra", "Deni", "Eka", "Fani", "Gita", "Hadi", "Indah", "Joni" };
+            string[] genders = { "Laki-laki", "Perempuan", "Laki-laki", "Laki-laki", "Perempuan", "Perempuan", "Perempuan", "Laki-laki", "Perempuan", "Laki-laki" };
+            int[] ages = { 7, 8, 6, 9, 8, 7, 6, 8, 9, 7 };
+            
+            for (int i = 0; i < 10; i++)
+            {
+                if (!allProfiles.Exists(p => p.playerName != null && p.playerName.Equals(names[i], StringComparison.OrdinalIgnoreCase)))
+                {
+                    PlayerProfile sample = new PlayerProfile(names[i], ages[i], genders[i]);
+                    allProfiles.Add(sample);
+                }
+            }
+            SaveProfiles();
         }
     }
 
@@ -199,9 +239,16 @@ public class PlayerProfileManager : MonoBehaviour
         }
     }
 
+    private string toastMessage = "";
+    private float toastEndTime = 0f;
+
     // --- ANDROID TOAST HELPER ---
     public void ShowAndroidToast(string message)
     {
+        Debug.Log($"[Toast] {message}");
+        toastMessage = message;
+        toastEndTime = Time.time + 3.0f; // Tampilkan selama 3 detik
+
         #if UNITY_ANDROID && !UNITY_EDITOR
         try
         {
@@ -221,5 +268,30 @@ public class PlayerProfileManager : MonoBehaviour
             Debug.LogError("[ProfileManager] Gagal memunculkan Android Toast: " + e.Message);
         }
         #endif
+    }
+
+    private void OnGUI()
+    {
+        if (Time.time < toastEndTime && !string.IsNullOrEmpty(toastMessage))
+        {
+            // Gambar kotak toast gelap transparan di tengah bawah layar
+            float width = 600f;
+            float height = 80f;
+            float x = (Screen.width - width) / 2f;
+            float y = Screen.height - height - 150f; // 150px dari bawah layar
+
+            GUIStyle style = new GUIStyle(GUI.skin.box);
+            style.alignment = TextAnchor.MiddleCenter;
+            style.fontSize = 24;
+            style.normal.textColor = Color.white;
+            style.wordWrap = true;
+            
+            GUI.backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.85f);
+            
+            int prevDepth = GUI.depth;
+            GUI.depth = -1000;
+            GUI.Box(new Rect(x, y, width, height), toastMessage, style);
+            GUI.depth = prevDepth;
+        }
     }
 }

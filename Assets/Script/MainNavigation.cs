@@ -108,7 +108,7 @@ public class MainNavigation : MonoBehaviour
 
             if (PlayerProfileManager.Instance.IsProfileNameTaken(playerName))
             {
-                string message = "Nama sudah ada, gunakan nama lain.";
+                string message = "Nama sudah ada, coba yang lain.";
                 PlayerProfileManager.Instance.ShowAndroidToast(message);
                 Debug.LogWarning($"[MainNavigation] Nama profil duplikat: {playerName}");
                 return;
